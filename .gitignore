@@ -1,0 +1,25 @@
+# ROS 2 build outputs
+build/
+install/
+log/
+# Python
+.venv/
+__pycache__/
+*.pyc
+# generated figures
+results/*.png
+multilayer_perceptron_model/*.png
+# local files, not part of the repository
+presentation/
+presentation (2)/
+rapport/
+*.zip
+IEEE_Advanced_Intelligent_Systems_Project_Paper_Template.docx
+paper/_build/
+paper/build_paper.py
+scripts/presentation_figures.py
+scripts/r2_explique.py
+scripts/try_model.py
+scripts/fuzzy_figures.py
+results/mon_test_nn.csv
+results/final_pd.csv

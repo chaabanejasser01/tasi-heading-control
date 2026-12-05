@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>tasi_description</name>
+  <version>0.1.0</version>
+  <description>WHAT the robot and the warehouse are: amr_q3 Gazebo model (Hikrobot Q3-600 clone) and the warehouse world.</description>
+  <maintainer email="student@example.com">ENISo PS5 team</maintainer>
+  <license>MIT</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

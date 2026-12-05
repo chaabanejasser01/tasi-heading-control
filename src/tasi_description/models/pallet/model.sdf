@@ -1,0 +1,38 @@
+<?xml version="1.0" ?>
+<sdf version="1.9">
+  <model name="pallet">
+    <static>false</static>
+    <link name="link">
+      <!-- 300 kg loaded pallet (robot rated load is 600 kg) -->
+      <inertial>
+        <pose>0 0 0.60 0 0 0</pose>
+        <mass>300</mass>
+        <inertia>
+          <ixx>112.5</ixx><iyy>281.25</iyy><izz>281.25</izz>
+          <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <!-- pallet base 3.0 x 1.5 x 0.2, origin at bottom -->
+      <collision name="base_col">
+        <pose>0 0 0.10 0 0 0</pose>
+        <geometry><box><size>3.0 1.5 0.2</size></box></geometry>
+      </collision>
+      <visual name="base_vis">
+        <pose>0 0 0.10 0 0 0</pose>
+        <geometry><box><size>3.0 1.5 0.2</size></box></geometry>
+        <material><ambient>0.82 0.71 0.45 1</ambient><diffuse>0.82 0.71 0.45 1</diffuse></material>
+      </visual>
+
+      <!-- cargo block 3.0 x 1.5 x 1.3 sitting on pallet (total height 1.5) -->
+      <collision name="cargo_col">
+        <pose>0 0 0.85 0 0 0</pose>
+        <geometry><box><size>2.7 1.3 1.3</size></box></geometry>
+      </collision>
+      <visual name="cargo_vis">
+        <pose>0 0 0.85 0 0 0</pose>
+        <geometry><box><size>2.7 1.3 1.3</size></box></geometry>
+        <material><ambient>0.82 0.55 0.18 1</ambient><diffuse>0.82 0.55 0.18 1</diffuse></material>
+      </visual>
+    </link>
+  </model>
+</sdf>

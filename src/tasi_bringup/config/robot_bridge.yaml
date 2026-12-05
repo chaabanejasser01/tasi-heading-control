@@ -1,0 +1,43 @@
+# Which topics cross between Gazebo and ROS 2, for ONE robot.
+# ROBOT is replaced by the robot name (r1, r2, ...) when spawn_robot.launch.py starts the bridge.
+#
+#   gz_topic_name  : the topic inside Gazebo (Gazebo names it /model/<name>/...)
+#   ros_topic_name : the topic in ROS 2. No leading "/" = relative, so it lands in the
+#                    robot's namespace: "cmd_vel" becomes /r1/cmd_vel
+#   direction      : GZ_TO_ROS = sensor data coming out, ROS_TO_GZ = commands going in
+
+- ros_topic_name: "cmd_vel"            # drive command: linear.x [m/s], angular.z [rad/s]
+  gz_topic_name: "/model/ROBOT/cmd_vel"
+  ros_type_name: "geometry_msgs/msg/Twist"
+  gz_type_name: "gz.msgs.Twist"
+  direction: ROS_TO_GZ
+
+- ros_topic_name: "odom"               # wheel odometry (position estimated from wheel turns)
+  gz_topic_name: "/model/ROBOT/odometry"
+  ros_type_name: "nav_msgs/msg/Odometry"
+  gz_type_name: "gz.msgs.Odometry"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "tf"                 # the moving transform odom -> base_footprint
+  gz_topic_name: "/model/ROBOT/tf"
+  ros_type_name: "tf2_msgs/msg/TFMessage"
+  gz_type_name: "gz.msgs.Pose_V"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "scan_front"         # front-left corner lidar, 220 deg
+  gz_topic_name: "/world/warehouse_world/model/ROBOT/link/lidar_front/sensor/lidar_front/scan"
+  ros_type_name: "sensor_msgs/msg/LaserScan"
+  gz_type_name: "gz.msgs.LaserScan"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "scan_rear"          # rear-right corner lidar, 220 deg
+  gz_topic_name: "/world/warehouse_world/model/ROBOT/link/lidar_rear/sensor/lidar_rear/scan"
+  ros_type_name: "sensor_msgs/msg/LaserScan"
+  gz_type_name: "gz.msgs.LaserScan"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "lift_cmd"           # lift tray target height [m]: 0.0 = down, 0.06 = up
+  gz_topic_name: "/model/ROBOT/joint/lift_joint/0/cmd_pos"
+  ros_type_name: "std_msgs/msg/Float64"
+  gz_type_name: "gz.msgs.Double"
+  direction: ROS_TO_GZ

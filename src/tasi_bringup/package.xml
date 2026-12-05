@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>tasi_bringup</name>
+  <version>0.1.0</version>
+  <description>HOW to start everything: launch files and parameter files (Gazebo, bridge, later Nav2).</description>
+  <maintainer email="student@example.com">ENISo PS5 team</maintainer>
+  <license>MIT</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <exec_depend>tasi_description</exec_depend>
+  <exec_depend>ros_gz_sim</exec_depend>
+  <exec_depend>ros_gz_bridge</exec_depend>
+  <exec_depend>tf2_ros</exec_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

@@ -1,0 +1,248 @@
+<?xml version="1.0" ?>
+<!--
+  amr_q3 : latent lifting AMR based on the Hikrobot MR-Q3-600LE datasheet.
+  Model origin = base_footprint (floor, robot centre). Front = +X.
+
+  All Gazebo topics are left at their defaults so every spawned copy is scoped by its
+  model name (r1, r2, ...):
+    /model/<name>/cmd_vel                        geometry  (gz.msgs.Twist)      drive
+    /model/<name>/odometry                       odom      (gz.msgs.Odometry)
+    /model/<name>/tf                             odom -> base_footprint
+    /model/<name>/joint/lift_joint/0/cmd_pos     lift tray (gz.msgs.Double, 0.0 .. 0.06 m)
+    /world/<world>/model/<name>/joint_state      wheel + lift joint states
+    /world/<world>/model/<name>/link/lidar_front/sensor/lidar_front/scan
+    /world/<world>/model/<name>/link/lidar_rear/sensor/lidar_rear/scan
+-->
+<sdf version="1.9">
+  <model name="amr_q3">
+
+    <!-- ===================== CHASSIS ===================== -->
+    <link name="base_link">
+      <pose>0 0 0.09 0 0 0</pose>  <!-- at wheel axle height -->
+      <inertial>
+        <pose>0 0 0.03 0 0 0</pose>
+        <mass>109.0</mass>          <!-- 133 kg total - 2x4 kg wheels - 15 kg tray - 2x0.5 kg lidars (casters included here) -->
+        <inertia>                   <!-- solid box 0.95 x 0.65 x 0.20 m: I = m/12 (a^2 + b^2) -->
+          <ixx>4.201</ixx><iyy>8.561</iyy><izz>12.035</izz>
+          <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
+        </inertia>
+      </inertial>
+
+      <visual name="body_visual">
+        <geometry><mesh><uri>meshes/base_link.obj</uri></mesh></geometry>
+      </visual>
+
+      <!-- body: 950 x 650, from 25 mm (ground clearance) to 205 mm -->
+      <collision name="body_collision">
+        <pose>0 0 0.025 0 0 0</pose>
+        <geometry><box><size>0.95 0.65 0.18</size></box></geometry>
+      </collision>
+
+      <!-- 4 frictionless caster balls, 1 mm above the floor so the drive wheels keep traction -->
+      <collision name="caster_fl">
+        <pose>0.34 0.21 -0.049 0 0 0</pose>
+        <geometry><sphere><radius>0.04</radius></sphere></geometry>
+        <surface><friction><ode><mu>0.0</mu><mu2>0.0</mu2></ode><bullet><friction>0</friction><friction2>0</friction2></bullet></friction></surface>
+      </collision>
+      <collision name="caster_fr">
+        <pose>0.34 -0.21 -0.049 0 0 0</pose>
+        <geometry><sphere><radius>0.04</radius></sphere></geometry>
+        <surface><friction><ode><mu>0.0</mu><mu2>0.0</mu2></ode><bullet><friction>0</friction><friction2>0</friction2></bullet></friction></surface>
+      </collision>
+      <collision name="caster_rl">
+        <pose>-0.34 0.21 -0.049 0 0 0</pose>
+        <geometry><sphere><radius>0.04</radius></sphere></geometry>
+        <surface><friction><ode><mu>0.0</mu><mu2>0.0</mu2></ode><bullet><friction>0</friction><friction2>0</friction2></bullet></friction></surface>
+      </collision>
+      <collision name="caster_rr">
+        <pose>-0.34 -0.21 -0.049 0 0 0</pose>
+        <geometry><sphere><radius>0.04</radius></sphere></geometry>
+        <surface><friction><ode><mu>0.0</mu><mu2>0.0</mu2></ode><bullet><friction>0</friction><friction2>0</friction2></bullet></friction></surface>
+      </collision>
+    </link>
+
+    <!-- ===================== DRIVE WHEELS (D180 x 60) ===================== -->
+    <link name="left_wheel">
+      <pose>0 0.275 0.09 0 0 0</pose>
+      <inertial>
+        <mass>4.0</mass>
+        <inertia><ixx>0.0093</ixx><iyy>0.0162</iyy><izz>0.0093</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+      </inertial>
+      <visual name="visual">
+        <geometry><mesh><uri>meshes/wheel.obj</uri></mesh></geometry>
+      </visual>
+      <collision name="collision">
+        <pose>0 0 0 -1.5708 0 0</pose>
+        <geometry><cylinder><radius>0.09</radius><length>0.06</length></cylinder></geometry>
+        <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+      </collision>
+    </link>
+
+    <link name="right_wheel">
+      <pose>0 -0.275 0.09 0 0 0</pose>
+      <inertial>
+        <mass>4.0</mass>
+        <inertia><ixx>0.0093</ixx><iyy>0.0162</iyy><izz>0.0093</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+      </inertial>
+      <visual name="visual">
+        <pose>0 0 0 0 0 3.14159</pose>  <!-- mirror so the hub cap faces outward -->
+        <geometry><mesh><uri>meshes/wheel.obj</uri></mesh></geometry>
+      </visual>
+      <collision name="collision">
+        <pose>0 0 0 -1.5708 0 0</pose>
+        <geometry><cylinder><radius>0.09</radius><length>0.06</length></cylinder></geometry>
+        <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+      </collision>
+    </link>
+
+    <joint name="left_wheel_joint" type="revolute">
+      <parent>base_link</parent>
+      <child>left_wheel</child>
+      <axis><xyz>0 1 0</xyz></axis>
+    </joint>
+    <joint name="right_wheel_joint" type="revolute">
+      <parent>base_link</parent>
+      <child>right_wheel</child>
+      <axis><xyz>0 1 0</xyz></axis>
+    </joint>
+
+    <!-- ===================== LIFT TRAY (850 x 650, +60 mm) ===================== -->
+    <link name="lift_tray">
+      <pose>0 0 0.216 0 0 0</pose>   <!-- tray underside; top surface at 250 mm when lowered -->
+      <inertial>
+        <pose>0 0 0.017 0 0 0</pose>
+        <mass>15.0</mass>
+        <inertia><ixx>0.53</ixx><iyy>0.91</iyy><izz>1.43</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+      </inertial>
+      <visual name="visual">
+        <geometry><mesh><uri>meshes/lift_tray.obj</uri></mesh></geometry>
+      </visual>
+      <collision name="collision">
+        <pose>0 0 0.017 0 0 0</pose>
+        <geometry><box><size>0.85 0.65 0.034</size></box></geometry>
+        <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+      </collision>
+    </link>
+
+    <joint name="lift_joint" type="prismatic">
+      <parent>base_link</parent>
+      <child>lift_tray</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit>
+          <lower>0.0</lower>
+          <upper>0.06</upper>
+          <effort>8000</effort>      <!-- > 600 kg x 9.81 -->
+          <velocity>0.03</velocity>
+        </limit>
+      </axis>
+    </joint>
+
+    <!-- ===================== LIDARS (recessed, diagonal corners) ===================== -->
+    <!-- each one is yawed toward its corner; the slot leaves +/-110 deg (220 deg) clear -->
+    <link name="lidar_front">
+      <pose>0.3835 0.2335 0.19 0 0 0.785398</pose>
+      <inertial>
+        <mass>0.5</mass>
+        <inertia><ixx>0.000377</ixx><iyy>0.000377</iyy><izz>0.000506</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+      </inertial>
+      <visual name="visual">
+        <geometry><mesh><uri>meshes/lidar.obj</uri></mesh></geometry>
+      </visual>
+      <sensor name="lidar_front" type="gpu_lidar">
+        <gz_frame_id>lidar_front</gz_frame_id>
+        <update_rate>10</update_rate>
+        <always_on>true</always_on>
+        <visualize>true</visualize>
+        <lidar>
+          <scan>
+            <horizontal>
+              <samples>441</samples>
+              <resolution>1</resolution>
+              <min_angle>-1.919862</min_angle>
+              <max_angle>1.919862</max_angle>
+            </horizontal>
+            <vertical><samples>1</samples><resolution>1</resolution><min_angle>0</min_angle><max_angle>0</max_angle></vertical>
+          </scan>
+          <range><min>0.05</min><max>10.0</max><resolution>0.01</resolution></range>
+          <noise><type>gaussian</type><mean>0.0</mean><stddev>0.01</stddev></noise>
+        </lidar>
+      </sensor>
+    </link>
+
+    <link name="lidar_rear">
+      <pose>-0.3835 -0.2335 0.19 0 0 -2.356194</pose>
+      <inertial>
+        <mass>0.5</mass>
+        <inertia><ixx>0.000377</ixx><iyy>0.000377</iyy><izz>0.000506</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+      </inertial>
+      <visual name="visual">
+        <geometry><mesh><uri>meshes/lidar.obj</uri></mesh></geometry>
+      </visual>
+      <sensor name="lidar_rear" type="gpu_lidar">
+        <gz_frame_id>lidar_rear</gz_frame_id>
+        <update_rate>10</update_rate>
+        <always_on>true</always_on>
+        <visualize>true</visualize>
+        <lidar>
+          <scan>
+            <horizontal>
+              <samples>441</samples>
+              <resolution>1</resolution>
+              <min_angle>-1.919862</min_angle>
+              <max_angle>1.919862</max_angle>
+            </horizontal>
+            <vertical><samples>1</samples><resolution>1</resolution><min_angle>0</min_angle><max_angle>0</max_angle></vertical>
+          </scan>
+          <range><min>0.05</min><max>10.0</max><resolution>0.01</resolution></range>
+          <noise><type>gaussian</type><mean>0.0</mean><stddev>0.01</stddev></noise>
+        </lidar>
+      </sensor>
+    </link>
+
+    <joint name="lidar_front_joint" type="fixed">
+      <parent>base_link</parent>
+      <child>lidar_front</child>
+    </joint>
+    <joint name="lidar_rear_joint" type="fixed">
+      <parent>base_link</parent>
+      <child>lidar_rear</child>
+    </joint>
+
+    <!-- ===================== PLUGINS ===================== -->
+    <!-- differential drive, limits from the datasheet (empty robot) -->
+    <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
+      <left_joint>left_wheel_joint</left_joint>
+      <right_joint>right_wheel_joint</right_joint>
+      <wheel_separation>0.55</wheel_separation>
+      <wheel_radius>0.09</wheel_radius>
+      <odom_publish_frequency>20</odom_publish_frequency>
+      <frame_id>odom</frame_id>
+      <child_frame_id>base_footprint</child_frame_id>
+      <max_linear_velocity>2.0</max_linear_velocity>
+      <min_linear_velocity>-2.0</min_linear_velocity>
+      <max_linear_acceleration>1.0</max_linear_acceleration>
+      <min_linear_acceleration>-1.0</min_linear_acceleration>
+      <max_angular_velocity>3.49</max_angular_velocity>        <!-- 200 deg/s -->
+      <min_angular_velocity>-3.49</min_angular_velocity>
+      <max_angular_acceleration>3.0</max_angular_acceleration>
+      <min_angular_acceleration>-3.0</min_angular_acceleration>
+    </plugin>
+
+    <!-- lift: send a target height in metres (0.0 = down, 0.06 = up) -->
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>lift_joint</joint_name>
+      <!-- force (PID) control: a lift motor pushing against tray + payload -->
+      <p_gain>200000</p_gain>
+      <i_gain>20000</i_gain>
+      <d_gain>20000</d_gain>
+      <i_max>8000</i_max>
+      <i_min>-8000</i_min>
+      <cmd_max>8000</cmd_max>
+      <cmd_min>-8000</cmd_min>
+    </plugin>
+
+    <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher"/>
+
+  </model>
+</sdf>
